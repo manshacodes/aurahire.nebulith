@@ -1,11 +1,11 @@
 import { go } from "../router.js";
 import * as S from "../state.js";
-import { $, esc, pick, confetti, typewriter, sticker } from "../fx.js";
-import { JOBS, POST_TEMPLATES } from "../data.js";
+import { $, esc, pick, confetti, typewriter, sticker, toast } from "../fx.js";
+import { JOBS, POST_TEMPLATES, WALL_TEXT, SECRET_OFFER, findJob } from "../data.js";
 import { earn } from "../aura.js";
 
 export default function offer(root) {
-  const j = JOBS.find((x) => x.id === S.get().currentJob) || JOBS[0];
+  const j = findJob(S.get().currentJob) || JOBS[0];
   let alive = true;
   let post = "";
 
@@ -16,7 +16,8 @@ export default function offer(root) {
     <section>
       <p class="label">${esc(j.company)} · offer letter</p>
       <h1 class="mega num">offer<br>unlocked.</h1>
-      ${sticker("+1,000 AURA. ABSOLUTE W.", "yellow", { rot: -4 })}
+      ${sticker(j.secret ? SECRET_OFFER.sticker : "+1,000 AURA. ABSOLUTE W.", "yellow", { rot: -4 })}
+      ${j.secret ? `<p class="sub">${esc(SECRET_OFFER.line)}</p>` : ""}
       <div class="card" data-tilt>
         <dl class="letter">
           <dt>role</dt><dd>${esc(j.title)}</dd>
@@ -34,6 +35,7 @@ export default function offer(root) {
         <button class="btn btn-ghost" id="write">write my post</button>
         <button class="btn btn-cta" id="share">post to profile →</button>
       </div>
+      <a class="btn btn-ghost btn-block" href="#/wall">${esc(WALL_TEXT.link)}</a>
     </section>`;
 
   async function write() {
@@ -48,6 +50,12 @@ export default function offer(root) {
     S.set({ post: post || POST_TEMPLATES[0](j) });
     go("/profile");
   });
+
+  // This win unlocked the secret boss? Say so (after the aura pop)
+  if (S.get().secretNews) {
+    S.set({ secretNews: false });
+    setTimeout(() => alive && toast(WALL_TEXT.unlockToast), 1800);
+  }
 
   return () => { alive = false; };
 }

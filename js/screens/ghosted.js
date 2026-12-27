@@ -1,9 +1,10 @@
 import { go } from "../router.js";
 import * as S from "../state.js";
-import { $, sticker } from "../fx.js";
+import { esc, $, sticker } from "../fx.js";
 import { mountHold } from "../hold.js";
 import { playHand } from "../hand.js";
 import { earn } from "../aura.js";
+import { WALL_TEXT } from "../data.js";
 
 // params.how === "lost" means we came straight from losing the boss fight
 export default function ghosted(root, params = {}) {
@@ -24,6 +25,7 @@ export default function ghosted(root, params = {}) {
       <div style="text-align:center">${sticker("−800 AURA. WOMP WOMP, BRUZZ.", "pink", { rot: -3 })}</div>
       <button class="btn btn-cta btn-xl" id="again">try again, bestie</button>
       <button class="btn btn-ghost btn-block" id="rate">get revenge: rate them with stickers</button>
+      <a class="btn btn-ghost btn-block" href="#/wall">${esc(WALL_TEXT.link)}</a>
     </section>`;
 
   // Hold the ring -> the "HR said:" hand moment. Closing it lets you check again.

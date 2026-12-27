@@ -570,3 +570,89 @@ textarea[data-lenis-prevent] { overflow-y: auto; resize: none; }
 .job-level-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 4px 0 14px; font-weight: 700; color: var(--sub); }
 .vs-level { display: block; margin-top: 10px; }
 .vs-level-line { display: block; margin-top: 6px; font-size: 13px; font-weight: 800; opacity: 0.85; }
+
+/* ---------- LinkedIn-ify my resume: the pop-up post card ---------- */
+.li-open { margin-bottom: 10px; }
+.li-sheet { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: rgba(10, 10, 12, 0.55); backdrop-filter: blur(6px); animation: msgIn 0.25s both; overflow-y: auto; }
+.li-panel { width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; display: grid; gap: 12px; padding: 16px; border-radius: var(--radius); background: var(--bg); box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+.li-top { display: flex; align-items: center; justify-content: space-between; }
+.li-dial { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border-radius: 999px; background: var(--surface-2); }
+.li-level { padding: 8px 6px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font-weight: 800; font-size: 12.5px; cursor: pointer; }
+.li-level[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.li-post { padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-solid); color: var(--ink); font-family: -apple-system, "Segoe UI", Inter, sans-serif; }
+.li-head { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+.li-av { flex: none; width: 46px; height: 46px; font-size: 16px; }
+.li-who { display: grid; line-height: 1.25; font-size: 14px; }
+.li-name span { color: var(--sub); font-weight: 600; }
+.li-who small { color: var(--sub); font-size: 12px; }
+.li-body { font-size: 14.5px; line-height: 1.45; white-space: normal; word-break: break-word; }
+.li-body.is-collapsed { max-height: 8.6em; overflow: hidden; }
+.li-more { display: block; margin: 2px 0 0 auto; padding: 0; border: 0; background: none; color: var(--sub); font-weight: 700; cursor: pointer; }
+.li-reacts { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--sub); }
+.li-you { display: block; margin-top: 4px; font-size: 12px; color: var(--sub); }
+.li-comments { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.li-comments li { display: grid; gap: 2px; padding: 8px 12px; border-radius: 12px; background: var(--surface-2); font-size: 13px; }
+.li-comments b { font-size: 12.5px; }
+.li-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.li-actions .btn { padding-left: 8px; padding-right: 8px; }
+
+/* ---------- 404 + privacy ---------- */
+.not-found { display: grid; justify-items: start; gap: 12px; padding-top: 24px; }
+.nf-num { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(110px, 34vw, 200px); line-height: 0.85; letter-spacing: -0.07em; }
+.nf-stk { margin-top: -18px; margin-left: 40px; }
+.privacy-list { display: grid; gap: 12px; margin: 0; padding-left: 18px; font-weight: 600; line-height: 1.45; }
+
+/* ---------- boss fight: the log sits between the fighters; HR's bubble covers it, never the hp bars ---------- */
+.say-slot { position: relative; display: grid; align-items: center; min-height: 64px; margin: -6px 0; }
+.arena-log { margin: 0; font-weight: 700; font-size: 15px; line-height: 1.35; }
+.say-slot .taunt { left: 0; right: 0; top: 0; min-height: 100%; display: grid; align-items: center; animation: sayIn 0.35s cubic-bezier(.2,.9,.3,1.4) both; }
+.say-slot .taunt::after { top: -10px; right: 36px; left: auto; margin: 0; border: 10px solid transparent; border-top: 0; border-bottom-color: var(--ink); }
+@keyframes sayIn { from { opacity: 0; transform: scale(0.7) rotate(-3deg); } to { opacity: 1; transform: scale(1) rotate(-1deg); } }
+@media (prefers-reduced-motion: reduce) { .say-slot .taunt { animation: none; transform: none; } }
+/* short phones: smaller fighters, so your hand fits on screen */
+@media (max-width: 767px) and (max-height: 760px) {
+  body[data-route="boss"] .arena { gap: 14px; padding: 14px; }
+  body[data-route="boss"] .avatar.boss-av { width: 72px; height: 72px; }
+  body[data-route="boss"] .boss-av .visor { top: 25px; left: 10px; right: 10px; height: 14px; }
+  body[data-route="boss"] .boss-av .mouth { bottom: 16px; left: 24px; right: 24px; height: 5px; }
+  body[data-route="boss"] .me-av { width: 62px; height: 62px; }
+  body[data-route="boss"] .move { padding: 11px 12px; }
+}
+
+/* ---------- swipe: springy snap back ---------- */
+.job-card.snap { transition: transform 0.5s cubic-bezier(.3,1.6,.5,1); }
+/* short phones: a shorter card stack, so ghost / apply sit above the tab bar */
+@media (max-width: 767px) and (max-height: 760px) {
+  body[data-route="jobs"] .screen > section { gap: 14px; }
+  body[data-route="jobs"] .sub { display: none; }
+  body[data-route="jobs"] .stack { height: 340px; }
+  body[data-route="jobs"] .job-card { gap: 10px; }
+  body[data-route="jobs"] .job-card h2 { font-size: 26px; }
+}
+
+/* ---------- the offer letter wall ---------- */
+.wall-progress { display: grid; gap: 10px; }
+.wall-count { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 28px; letter-spacing: -0.04em; }
+.wall-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.wall-tile { position: relative; display: grid; align-content: start; gap: 6px; min-height: 150px; padding: 14px; overflow: hidden;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); text-align: left; text-decoration: none; font: inherit; }
+.wall-tile .logo-badge { width: 38px; height: 38px; font-size: 13px; }
+.wall-tile b { font-weight: 800; font-size: 15px; line-height: 1.15; letter-spacing: -0.01em; }
+.wall-tile small { font-size: 12px; color: var(--sub); line-height: 1.3; }
+.wall-cta { margin-top: auto; font-style: normal; font-size: 13px; font-weight: 800; color: var(--sub); }
+.wall-tile.todo { opacity: 0.72; }
+.wall-tile.lost { filter: grayscale(1); }
+.wall-tile.won { border-color: transparent; box-shadow: 0 0 0 2px #C8FF2E inset; }
+.wall-stamp { position: absolute; top: 12px; right: -4px; padding: 3px 10px; border: 3px solid currentColor; border-radius: 8px; font-weight: 900; font-size: 13px; letter-spacing: 0.04em; transform: rotate(12deg); background: var(--surface-solid); }
+.wall-stamp.ok { color: #22B33A; }
+.wall-stamp.no { color: #FF3B5C; }
+.wall-tile.secret { grid-column: 1 / -1; min-height: 0; background: #111; color: #fff; border-color: #111; }
+.wall-tile.secret small, .wall-tile.secret .wall-cta { color: rgba(255,255,255,0.7); }
+.wall-tile.secret.locked { cursor: pointer; background: repeating-linear-gradient(135deg, #111 0 14px, #1d1d1d 14px 28px); }
+.wall-tile.secret.locked .logo-badge { background: #2a2a2a; }
+.wall-tile.secret.won { box-shadow: 0 0 0 3px #FFE45C inset; }
+@media (min-width: 768px) { .wall-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .wall-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.wall-tile.secret.todo { opacity: 1; }
+/* keep long company names clear of the HR level sticker */
+.job-top { padding-right: 96px; }

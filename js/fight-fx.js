@@ -50,9 +50,10 @@ export function taunt(fighterEl, text, { wait = 900 } = {}) {
   const bubble = document.createElement("div");
   bubble.className = "taunt";
   bubble.setAttribute("aria-live", "polite");
-  fighterEl.appendChild(bubble);
-  fighterEl.classList.add("talking");
   const arena = fighterEl.closest(".arena") || fighterEl;
+  // The bubble covers the fight log between the fighters, so both hp bars stay visible
+  (arena.querySelector(".say-slot") || fighterEl).appendChild(bubble);
+  fighterEl.classList.add("talking");
 
   return new Promise((resolve) => {
     let typer = 0, timer = 0;

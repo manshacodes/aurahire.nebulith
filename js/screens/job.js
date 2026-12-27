@@ -1,7 +1,8 @@
 import { go } from "../router.js";
-import { $, esc, rand, sticker } from "../fx.js";
+import { $, esc, rand, sticker, toast } from "../fx.js";
 import { mountHold } from "../hold.js";
-import { JOBS, levelOf } from "../data.js";
+import { JOBS, WALL_TEXT, SECRET_UNLOCK, levelOf, findJob } from "../data.js";
+import { secretUnlocked, offersCount } from "../offers.js";
 
 // The Apply button runs from your cursor (or your taps), then gives up
 // and turns into a "hold to apply" ring, because commitment is hard.
@@ -11,7 +12,12 @@ const MAX_DODGES_TOUCH = 3;
 const FLEE_RADIUS = 120;   // px: how close the cursor can get before it runs
 
 export default function job(root, { id }) {
-  const j = JOBS.find((x) => x.id === id) || JOBS[0];
+  const j = findJob(id) || JOBS[0];
+  if (j.secret && !secretUnlocked()) {   // the secret boss is locked until the offer wall says so
+    toast(WALL_TEXT.lockedToast(SECRET_UNLOCK - offersCount()));
+    setTimeout(() => go("/wall"));
+    return;
+  }
 
   root.innerHTML = `
     <section>

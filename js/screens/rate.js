@@ -1,13 +1,13 @@
 import { go } from "../router.js";
 import * as S from "../state.js";
 import { $, $$, esc, rand, toast, sticker } from "../fx.js";
-import { JOBS, STICKERS } from "../data.js";
+import { JOBS, STICKERS, findJob } from "../data.js";
 import { earn } from "../aura.js";
 
 const TRAY = ["W", "L", "MID", "COOKED", "RED_FLAG", "GREEN_FLAG", "NPC", "MOGGED", "CRASH", "SEVEN", "CHOPPED", "WOMP"];
 
 export default function rate(root) {
-  const j = JOBS.find((x) => x.id === S.get().currentJob) || JOBS[0];
+  const j = findJob(S.get().currentJob) || JOBS[0];
   const ratings = { ...S.get().ratings };
 
   root.innerHTML = `
