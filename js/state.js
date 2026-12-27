@@ -18,6 +18,8 @@ const defaults = {
   challenge: null,       // a friend's "beat my aura" link you opened: { name, aura, tier, color }
   perks: [],             // fight moves your resume unlocked (ids from PERK_MOVES)
   record: { w: 0, l: 0 }, // your HR boss fight wins and losses
+  results: {},           // per company: "w" (offer) or "l" (ghosted), for the offer wall
+  secretNews: false,     // true right after you unlock the secret boss (the offer page shows a toast)
   tierName: "",
   stickers: [],          // the 5 personality stickers you picked
   currentJob: null,      // id of the job you're fighting for

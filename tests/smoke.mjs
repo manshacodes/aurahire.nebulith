@@ -59,6 +59,14 @@ await check("unknown link shows the 404", { width: 390, height: 844 }, async (pa
   await page.locator(".not-found").waitFor();
 });
 
+await check("offer wall, and the secret boss is locked", { width: 390, height: 844 }, async (page) => {
+  await open(page, "#/wall");
+  await page.locator(".wall-tile").nth(5).waitFor();
+  await page.locator("#locked").waitFor();
+  await page.goto(BASE + "#/boss/placement");   // locked: bounces back to the wall
+  await page.waitForURL(/#\/wall/);
+});
+
 await check("privacy page", { width: 390, height: 844 }, async (page) => {
   await open(page, "#/privacy");
   await page.locator(".privacy-list li").first().waitFor();

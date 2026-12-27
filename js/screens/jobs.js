@@ -1,11 +1,13 @@
 import { go } from "../router.js";
 import * as S from "../state.js";
-import { $, esc, pick, shuffle, toast, sticker } from "../fx.js";
-import { JOBS, GHOST_TOASTS, levelOf } from "../data.js";
+import { $, esc, pick, shuffle, toast, sticker, buzz } from "../fx.js";
+import { JOBS, GHOST_TOASTS, WALL_TEXT, levelOf } from "../data.js";
 import { sfx } from "../sound.js";
 import { earn } from "../aura.js";
 
 const THRESHOLD = 110; // px you need to drag to count as a swipe
+const FLICK = 0.6;     // ...or a quick flick: this fast (px per ms) and at least FLICK_MIN px
+const FLICK_MIN = 40;
 
 export default function jobs(root) {
   let index = 0;
@@ -26,6 +28,7 @@ export default function jobs(root) {
       </div>
       <nav class="mini-links" aria-label="More">
         <a href="#/rate">rate companies with stickers</a>
+        <a href="#/wall">${esc(WALL_TEXT.jobsLink)}</a>
       </nav>
     </section>`;
 
@@ -75,19 +78,29 @@ export default function jobs(root) {
   }
 
   function bindDrag(card) {
-    let startX = 0, dx = 0, dragging = false;
+    let startX = 0, dx = 0, dragging = false, past = false;
+    let lastX = 0, lastT = 0, speed = 0;   // for flicks
     const yes = card.querySelector(".stamp.yes");
     const no = card.querySelector(".stamp.no");
 
     card.addEventListener("pointerdown", (e) => {
       dragging = true;
-      startX = e.clientX;
+      startX = lastX = e.clientX;
+      lastT = performance.now();
+      speed = 0;
+      past = false;
       card.setPointerCapture(e.pointerId);
       card.classList.add("dragging");
     });
     card.addEventListener("pointermove", (e) => {
       if (!dragging) return;
       dx = e.clientX - startX;
+      const now = performance.now();
+      if (now > lastT) speed = (e.clientX - lastX) / (now - lastT);   // px per ms, signed
+      lastX = e.clientX; lastT = now;
+      // a little buzz the moment you've dragged far enough to swipe
+      if (!past && Math.abs(dx) > THRESHOLD) { past = true; buzz(12); }
+      else if (past && Math.abs(dx) < THRESHOLD) past = false;
       card.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
       yes.style.opacity = Math.max(0, dx / THRESHOLD);
       no.style.opacity = Math.max(0, -dx / THRESHOLD);
@@ -96,9 +109,15 @@ export default function jobs(root) {
       if (!dragging) return;
       dragging = false;
       card.classList.remove("dragging");
-      if (dx > THRESHOLD) swipe(card, "right");
-      else if (dx < -THRESHOLD) swipe(card, "left");
-      else { card.style.transform = ""; yes.style.opacity = no.style.opacity = 0; }
+      const flick = Math.abs(speed) > FLICK && Math.abs(dx) > FLICK_MIN && Math.sign(speed) === Math.sign(dx);
+      if (dx > THRESHOLD || (flick && dx > 0)) swipe(card, "right");
+      else if (dx < -THRESHOLD || (flick && dx < 0)) swipe(card, "left");
+      else {
+        card.classList.add("snap");   // springy snap back to the middle
+        card.style.transform = "";
+        yes.style.opacity = no.style.opacity = 0;
+        setTimeout(() => card.classList.remove("snap"), 500);
+      }
       dx = 0;
     };
     card.addEventListener("pointerup", end);

@@ -5,12 +5,13 @@
 // Sometimes HR uses a special instead of attacking: a take-home assignment (damage over 3 turns)
 // or ghosting (your next attack misses). At rage mode HR takes one chai break (+20 hp).
 // Your resume can unlock special moves (PERK_MOVES); one shows up in your hand about 30% of turns.
-// Tuned with a simulation: a "normal" simulated player wins about 4 in 10 (real people do better),
-// and a strong resume only adds a few percent.
+// How hard HR is depends on the job (HR_LEVELS in data.js); a simulated normal player wins
+// 70% down to 31%, and a strong resume only adds a few percent.
 import { go } from "../router.js";
 import * as S from "../state.js";
-import { $, esc, pick, rand, sleep, floatText, confetti, reducedMotion } from "../fx.js";
-import { JOBS, MOVES, BOSS_ATTACKS, YOUR_HP, FIGHT_TEXT, BOSS_TAUNTS, HR_LINES, PERK_MOVES, levelOf } from "../data.js";
+import { $, esc, pick, rand, sleep, floatText, confetti, reducedMotion, toast } from "../fx.js";
+import { JOBS, MOVES, BOSS_ATTACKS, YOUR_HP, FIGHT_TEXT, BOSS_TAUNTS, HR_LINES, PERK_MOVES, WALL_TEXT, SECRET_UNLOCK, levelOf, findJob } from "../data.js";
+import { recordResult, secretUnlocked, offersCount } from "../offers.js";
 import { perksFor } from "../aura-engine.js";
 import { hasGsap } from "../motion.js";
 import { memeSlam, preloadMemes } from "../slam.js";
@@ -57,7 +58,13 @@ function myPerks() {
 }
 
 export default function boss(root, { id }) {
-  const j = JOBS.find((x) => x.id === id) || JOBS[0];
+  const j = findJob(id) || JOBS[0];
+  // The secret boss can't be fought until it's unlocked on the offer wall
+  if (j.secret && !secretUnlocked()) {
+    toast(WALL_TEXT.lockedToast(SECRET_UNLOCK - offersCount()));
+    setTimeout(() => go("/wall"));
+    return;
+  }
   // How tough this HR is depends on the job (HR_LEVELS in data.js): its hp and how hard it hits
   const level = levelOf(j), BOSS_HP = level.hp, ATK_MULT = level.atk;
   let bossHp = BOSS_HP, you = YOUR_HP, busy = true, alive = true, turn = 1, meter = 0;
@@ -101,6 +108,7 @@ export default function boss(root, { id }) {
           <div class="hpcard"><b>${esc(j.boss)}</b><small>${esc(level.label)}</small><div class="hp"><span id="bossHp"></span></div><div class="fx-row" id="bossFx"></div></div>
           <div class="avatar boss-av" aria-hidden="true"><span class="visor"></span><span class="mouth"></span></div>
         </div>
+        <div class="say-slot"><p class="arena-log" id="log" aria-live="polite">${esc(FIGHT_TEXT.opener(j.boss))}</p></div>
         <div class="fighter" id="me">
           <div class="avatar me-av">you</div>
           <div class="hpcard">
@@ -110,7 +118,6 @@ export default function boss(root, { id }) {
           </div>
         </div>
       </div>
-      <div class="card log" id="log" aria-live="polite">${esc(FIGHT_TEXT.opener(j.boss))}</div>
       </div><div class="split-side">
       <p class="label moves-label" id="turnLabel"></p>
       <div class="moves" id="moves"></div>
@@ -156,8 +163,7 @@ export default function boss(root, { id }) {
 
   async function finish(won) {
     if (!alive) return;
-    const rec = S.get().record || { w: 0, l: 0 };
-    S.set({ record: won ? { ...rec, w: rec.w + 1 } : { ...rec, l: rec.l + 1 } });   // HR record on your profile
+    recordResult(j.id, won);   // the W–L record + this company on your offer wall
     setButtons(false);
     stopMusic();   // the music cuts on the K.O.
     await koSplash(won);
@@ -310,6 +316,9 @@ export default function boss(root, { id }) {
     hand = deal(perks);
     renderHand();
     busy = false;
+    // On short phones your hand sits below the arena: scroll it into view so you don't have to
+    const box = movesEl.getBoundingClientRect();
+    if (box.bottom > innerHeight - 8) movesEl.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "end" });
   }
 
   // One listener for all move buttons, since the hand is re-rendered every turn

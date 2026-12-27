@@ -361,15 +361,39 @@ export const JOBS = [
   },
 ];
 
+// The secret final boss. Not in the swipe deck: it unlocks on the offer wall (#/wall)
+// once you've beaten SECRET_UNLOCK different companies.
+export const SECRET_UNLOCK = 5;
+export const SECRET_JOB = {
+  id: "placement", level: "secret", secret: true, title: "dream company (one shot only)", company: "The Placement Cell", logo: "PC", color: "#1A1A1A",
+  posted: "8am PPT, attendance compulsory", applicants: "the entire batch", vibe: 7,
+  tags: ["cgpa cutoff 9.9", "dream company rule", "3 year bond"],
+  stipend: "₹3.5 LPA (CTC, includes the free samosa)",
+  reqs: ["be registered on the portal (the portal is down)", "attend a 3-hour PPT at 8am", "zero backlogs, zero gaps, zero personality", "accept the first offer or get banned from placements forever"],
+  boss: "the placement cell",
+  attacks: [
+    { name: "ELIGIBILITY CRITERIA", text: "cgpa below cutoff. you can't even apply.", min: 13, max: 19 },
+    { name: "DREAM COMPANY RULE", text: "one offer and you're out of placements. forever.", min: 12, max: 18 },
+    { name: "PPT AT 8AM", text: "attendance is compulsory. so is suffering.", min: 10, max: 16 },
+    { name: "SHORTLIST DELAYED", text: "the list comes out \"by evening\". which evening? nobody knows.", min: 11, max: 17 },
+  ],
+  taunts: ["we'll circle back after the next 6 companies.", "are you even registered on the portal?", "the form closed 4 minutes ago. womp womp.", "formal shoes only. you wore crocs."],
+};
+
+// Any job by id, the secret one included
+export const findJob = (id) => JOBS.find((j) => j.id === id) || (id === SECRET_JOB.id ? SECRET_JOB : null);
+
 // How tough each job's HR is. Every job has a `level`; the boss fight uses its hp and how hard HR hits
 // (a multiplier on the attack numbers above). Tuned with a simulation: a normal player wins about
-// 61% / 44% / 33% / 24%, and about 44% across the original 12 jobs.
+// 70% / 57% / 42% / 31% (toned down from 61 / 44 / 33 / 24 so it's less of a grind), and the
+// secret placement cell about 1 in 5.
 // (23 jobs now: the originals, 6 italian brainrot ones, and 5 from the rest of the brainrot multiverse.)
 export const HR_LEVELS = {
-  chill: { label: "🌶️ chill HR", c: "lime", hp: 115, atk: 1.35, intro: "chill HR. don't fumble this." },
-  mid: { label: "🌶️🌶️ mid HR", c: "yellow", hp: 130, atk: 1.42, intro: "mid HR. it's giving 3 rounds." },
-  sweaty: { label: "🌶️🌶️🌶️ sweaty HR", c: "orange", hp: 140, atk: 1.48, intro: "sweaty HR. lock in." },
-  boss: { label: "☠️ final boss", c: "black", hp: 150, atk: 1.5, intro: "final boss. good luck, twin." },
+  chill: { label: "🌶️ chill HR", c: "lime", hp: 110, atk: 1.28, intro: "chill HR. don't fumble this." },
+  mid: { label: "🌶️🌶️ mid HR", c: "yellow", hp: 122, atk: 1.35, intro: "mid HR. it's giving 3 rounds." },
+  sweaty: { label: "🌶️🌶️🌶️ sweaty HR", c: "orange", hp: 132, atk: 1.4, intro: "sweaty HR. lock in." },
+  boss: { label: "☠️ final boss", c: "black", hp: 142, atk: 1.44, intro: "final boss. good luck, twin." },
+  secret: { label: "💀 secret boss", c: "red", hp: 150, atk: 1.5, intro: "nobody has beaten the placement cell. no pressure." },
 };
 export const levelOf = (job) => HR_LEVELS[job.level] || HR_LEVELS.mid;
 
@@ -476,6 +500,39 @@ export const PERK_TEXT = {
 export const RECORD_TEXT = {
   record: (w, l) => `HR record: ${w}W – ${l}L`,
   none: "HR record: 0 fights. scared?",
+};
+
+// The offer letter wall (#/wall)
+export const WALL_TEXT = {
+  back: "← back to the grind",
+  label: "your offer letter wall",
+  title: "every company. one wall.",
+  progress: (n, total) => `${n} / ${total} offers`,
+  record: (w, l) => `${w}W – ${l}L`,
+  sub: "beat them all, or get ghosted by all. both are content.",
+  allDone: "you got an offer from every company. the job market is shaking.",
+  offer: "OFFER",
+  ghosted: "GHOSTED",
+  fight: "fight →",
+  retry: "get revenge →",
+  rematch: "rematch →",
+  aria: { won: "offer unlocked", lost: "ghosted, try again", todo: "not fought yet" },
+  secretName: "???",
+  secretLocked: (left) => `secret boss. beat ${left} more ${left === 1 ? "company" : "companies"} to unlock`,
+  secretOpen: "the placement cell has entered the chat. you sure, twin?",
+  secretWon: "you beat the placement cell. placed. legally.",
+  lockedToast: (left) => `locked. beat ${left} more ${left === 1 ? "company" : "companies"} first, twin. 🔒`,
+  unlockToast: "a secret boss has entered the chat 👀 check your offer wall.",
+  badge: "PLACED 🏆",
+  link: "your offer wall →",
+  jobsLink: "your offer wall",
+  profileLink: (w, l) => `HR record: ${w}W – ${l}L · wall →`,
+};
+
+// Beating the secret boss: the offer page gets a special line
+export const SECRET_OFFER = {
+  sticker: "PLACED. +1,000 AURA. THE PLACEMENT CELL BOWS.",
+  line: "the placement cell has approved your existence. (one offer only. dream company rule.)",
 };
 
 // Fight copy that isn't a move or an attack

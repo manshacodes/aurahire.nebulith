@@ -54,8 +54,8 @@ body[data-route="home"] .me-link { display: none; }
 
 /* bottom tabs: only on the "social" screens */
 .tabbar { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 30; display: none; gap: 4px; width: min(440px, calc(100% - 24px)); padding: 6px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface-solid); box-shadow: 0 10px 30px rgba(0,0,0,0.14); transform: translateX(-50%); }
-body:is([data-route="jobs"], [data-route="people"], [data-route="u"], [data-route="f"], [data-route="judge"], [data-route="chat"], [data-route="rate"], [data-route="profile"]) .tabbar { display: flex; }
-body:is([data-route="jobs"], [data-route="people"], [data-route="u"], [data-route="f"], [data-route="judge"], [data-route="chat"], [data-route="rate"], [data-route="profile"]) .app { padding-bottom: 110px; }
+body:is([data-route="jobs"], [data-route="people"], [data-route="u"], [data-route="f"], [data-route="judge"], [data-route="chat"], [data-route="rate"], [data-route="profile"], [data-route="wall"]) .tabbar { display: flex; }
+body:is([data-route="jobs"], [data-route="people"], [data-route="u"], [data-route="f"], [data-route="judge"], [data-route="chat"], [data-route="rate"], [data-route="profile"], [data-route="wall"]) .app { padding-bottom: 110px; }
 .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 16px; color: var(--sub); font-size: 12px; font-weight: 800; text-decoration: none; transition: background 0.2s, color 0.2s; }
 .tab span { font-size: 18px; line-height: 1; }
 .tab:hover { color: var(--ink); }
@@ -294,7 +294,7 @@ body:is([data-route="jobs"], [data-route="people"], [data-route="u"], [data-rout
 }
 
 /* toasts sit above the bottom tab bar on screens that have it */
-body:is([data-route="jobs"], [data-route="people"], [data-route="u"], [data-route="f"], [data-route="judge"], [data-route="chat"], [data-route="rate"], [data-route="profile"]) .toast { bottom: calc(100px + env(safe-area-inset-bottom)); }
+body:is([data-route="jobs"], [data-route="people"], [data-route="u"], [data-route="f"], [data-route="judge"], [data-route="chat"], [data-route="rate"], [data-route="profile"], [data-route="wall"]) .toast { bottom: calc(100px + env(safe-area-inset-bottom)); }
 
 /* sound toggle: a round icon button next to the vibe button */
 .sound-btn { width: 36px; padding: 0; font-size: 15px; }
@@ -314,3 +314,10 @@ body:is([data-route="jobs"], [data-route="people"], [data-route="u"], [data-rout
 .aura-pop.neg { background: #FF3B5C; color: #fff; }
 @keyframes auraPop { 0% { opacity: 0; transform: translateY(-8px) scale(0.8); } 12% { opacity: 1; transform: translateY(0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion: reduce) { .aura-pop { animation: none; } }
+
+/* ---------- bigger tap targets (Apple's 44px), same look: an invisible hit area around small controls ---------- */
+.me-link, .aura-pill, .icon-btn, .back, .back-link, .cf, .swatch, .tray-mixed .stk, .link-btn { position: relative; }
+.me-link::after, .aura-pill::after, .icon-btn::after, .back::after, .back-link::after, .cf::after, .swatch::after, .tray-mixed .stk::after, .link-btn::after {
+  content: ""; position: absolute; inset: -8px; border-radius: inherit;
+}
+.back, .back-link { display: inline-block; padding: 6px 0; }

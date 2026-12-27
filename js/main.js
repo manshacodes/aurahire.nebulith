@@ -30,6 +30,7 @@ import profile from "./screens/profile.js";
 import vs from "./screens/vs.js";
 import notFoundScreen from "./screens/notfound.js";
 import privacy from "./screens/privacy.js";
+import wall from "./screens/wall.js";
 
 // ---------- vibes ----------
 function setupVibes() {
@@ -147,6 +148,7 @@ route("/judge", withMotion(judge));
 route("/f/:id", withMotion(friend));
 route("/vs/:code", withMotion(vs));      // "beat my aura" challenge links
 route("/privacy", withMotion(privacy));
+route("/wall", withMotion(wall));        // the offer letter wall + secret boss
 notFound(withMotion(notFoundScreen));   // any other link: the 404 screen
 
 start($("#screen"));

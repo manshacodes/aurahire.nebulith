@@ -12,6 +12,8 @@ This doc is the plan for AuraHire after the NEBULITH hackathon. It's written so 
 
 **Check first:** is PR #8 merged? (LinkedIn-ify, picture stickers for classmates, and the launch polish: 404, privacy page, link previews, caching, tests + CI.) If it's still open, remind the owner to merge it. If GitHub Actions shows a red ❌ on it, fix that first. The smoke job installs Playwright 1.63.0 in CI. If it fails there, it's most likely the install step or a selector in `tests/smoke.mjs`.
 
+**Done since (Dec 2026):** the offer letter wall + secret boss "the placement cell" (#/wall), easier HR fights (~70/56/43/31%), and the phone polish pass. The owner said the site "feels a little boring": next chat, offer ideas for more surprise and delight before building anything.
+
 **Status of the planned features (section 3):** A ✅ share card + challenge links · B ✅ resume moves · D ✅ LinkedIn-ify · C ⬜ Fix my L · E ⬜ resume vs resume · F ⬜ global leaderboard · G ⬜ other degrees.
 
 **Suggested next, in order:**
